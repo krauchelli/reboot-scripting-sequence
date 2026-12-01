@@ -5,7 +5,7 @@ boot order permanen dan tanpa mengubah perilaku tombol Restart biasa.
 
 | Arah | Mekanisme | Status |
 |---|---|---|
-| Linux -> Windows | UEFI `BootNext` (`efibootmgr -n`) atau `grub-reboot` | direncanakan, lihat [.plans](./.plans/master.md) |
+| Linux -> Windows | UEFI `BootNext` (`efibootmgr -n`), [`linux/reboot-to-windows.sh`](./linux/reboot-to-windows.sh) | script ada, `--dry-run` terverifikasi; uji nyata belum |
 | Windows -> Linux | UEFI `BootNext`/`bootsequence` via `bcdedit` | belum dimulai |
 
 Desain dan status verifikasi tiap klaim: [docs/](./docs/README.md).
@@ -26,3 +26,11 @@ Aktifkan hook commit: `git config core.hooksPath .githooks`.
 
 > Script mengubah variabel NVRAM UEFI atau konfigurasi bootloader. Baca isinya dan jalankan `--dry-run`
 > dulu; pemakaian atas tanggung jawab sendiri.
+
+## Pemakaian (Linux)
+
+```bash
+linux/reboot-to-windows.sh --dry-run   # cetak perintah saja
+linux/reboot-to-windows.sh             # konfirmasi y/N, lalu BootNext + reboot
+# opsi: --yes  --label "<teks>"  --id Boot0004
+```

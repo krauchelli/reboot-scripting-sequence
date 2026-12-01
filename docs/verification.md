@@ -6,7 +6,7 @@ Kutipan sumber yang berasal dari jawaban AI (chat awal proyek) **tidak boleh dia
 | # | Klaim | Sisi | Status | Catatan |
 |---|---|---|---|---|
 | 1 | `efibootmgr -n <Boot####>` + reboot masuk Windows sekali, reboot berikutnya normal | Linux | belum | uji pertama di mesin ini |
-| 2 | `BootOrder` tidak berubah setelah #1 | Linux | belum | bandingkan output `efibootmgr` sebelum/sesudah |
+| 2 | `BootOrder` tidak berubah setelah #1 | Linux | sebagian ok | 2026-12-01: `efibootmgr -n 0004` lalu `-N` menulis dan menghapus `BootNext`; `BootOrder` tetap `0004,0000,2001,2002,2003`. Belum diuji lewat boot sungguhan |
 | 3 | `grub-reboot` bekerja bila `/boot` di Btrfs | Linux | belum, diduga gagal | manual GRUB: tidak bisa menulis env block di sebagian FS; mesin ini `/boot` ada di Btrfs |
 | 4 | `bcdedit /set {fwbootmgr} bootnext {guid}` valid | Windows | belum, **diragukan** | kutipan Stack Overflow di chat awal memakai `bootsequence`, skrip di chat memakai `bootnext`; keduanya berbeda, uji dan catat mana yang diterima |
 | 5 | `bootsequence` bersifat sekali jalan dan tidak mengubah `displayorder` | Windows | belum | cek `bcdedit /enum firmware` sebelum/sesudah |
@@ -16,4 +16,4 @@ Kutipan sumber yang berasal dari jawaban AI (chat awal proyek) **tidak boleh dia
 ## Fakta mesin Linux (diamati 2026-12-01)
 
 - Ubuntu 24.04, tanpa partisi `/boot` terpisah; root di Btrfs. `GRUB_DEFAULT=0` (belum `saved`).
-- `BootOrder` saat diamati menaruh "Windows Boot Manager" **sebelum** entri `ubuntu`; asumsi awal "GRUB urutan pertama" tidak cocok. Tidak mengganggu opsi A.
+- `BootOrder` menaruh "Windows Boot Manager" **sebelum** entri `ubuntu` (GRUB); dikonfirmasi pengguna: itu urutan yang memang terlihat saat laptop dinyalakan. Akibatnya reboot biasa dari Linux sudah masuk Windows, jadi uji Linux -> Windows tidak membedakan BootNext dari default. Uji yang bermakna: Windows -> Linux, atau ubah urutan sementara. Tidak mengganggu opsi A.
