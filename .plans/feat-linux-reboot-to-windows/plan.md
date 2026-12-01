@@ -1,6 +1,6 @@
 # feat/linux-reboot-to-windows: plan
 
-Status: in-progress
+Status: merged (PR #1)
 
 ## Tujuan
 `linux/reboot-to-windows.sh`: satu perintah me-reboot ke Windows sekali jalan, tanpa mengubah `BootOrder`.

@@ -5,10 +5,10 @@ boot order permanen dan tanpa mengubah perilaku tombol Restart biasa.
 
 | Arah | Mekanisme | Status |
 |---|---|---|
-| Linux -> Windows | UEFI `BootNext` (`efibootmgr -n`), [`linux/reboot-to-windows.sh`](./linux/reboot-to-windows.sh) | script ada, `--dry-run` terverifikasi; uji nyata belum |
-| Windows -> Linux | UEFI `BootNext`/`bootsequence` via `bcdedit` | belum dimulai |
+| Linux -> Windows | UEFI `BootNext` (`efibootmgr -n`), [`linux/reboot-to-windows.sh`](./linux/reboot-to-windows.sh) | di `main` (PR #1); `--dry-run` dan tulis/hapus BootNext terverifikasi, reboot nyata belum |
+| Windows -> Linux | `bcdedit /bootsequence` (metode ditentukan setelah uji manual, lihat [docs/testing.md](./docs/testing.md)) | belum dimulai, plan draft |
 
-Desain dan status verifikasi tiap klaim: [docs/](./docs/README.md).
+Desain, status verifikasi, dan [panduan uji manual](./docs/testing.md): [docs/](./docs/README.md).
 
 ## Struktur
 
