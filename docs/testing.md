@@ -31,7 +31,29 @@ sudo efibootmgr -o 0004,0000,2001,2002,2003   # kembalikan
 
 Uji tulis-hapus tanpa reboot (sudah lolos 2026-12-01): `sudo efibootmgr -n 0004`, cek `BootNext`, `sudo efibootmgr -N`.
 
-## Windows -> Linux (manual, sebelum ada script)
+## Windows -> Linux (`windows/reboot-to-linux.ps1`)
+
+PowerShell sebagai Administrator. Selalu jalankan dry-run dulu; dry-run hanya membaca `bcdedit /enum firmware` dan
+tidak mengubah apa pun. Script butuh Administrator, termasuk untuk dry-run.
+
+```powershell
+cd C:\reboot-scripting-sequence
+bcdedit /enum firmware /v > $env:USERPROFILE\bcd-firmware-before.txt
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\reboot-to-linux.ps1 -DryRun   # hanya cetak target
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\reboot-to-linux.ps1           # jawab N: tidak boleh ada perubahan
+bcdedit /enum firmware /v > $env:USERPROFILE\bcd-firmware-after-n.txt
+fc.exe $env:USERPROFILE\bcd-firmware-before.txt $env:USERPROFILE\bcd-firmware-after-n.txt  # harus identik (di PowerShell `fc` = Format-Custom, pakai fc.exe)
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\reboot-to-linux.ps1           # jawab y: reboot ke Linux
+```
+
+Opsi: `-Label <text>` (default `ubuntu`), `-Id {GUID}` (override), `-Yes` (lewati konfirmasi),
+`-Method FwBootMgr` (metode B, hanya bila metode default ditolak). Script membuat backup `bcdedit /export` ke
+`%USERPROFILE%\rbs-bcd-backup-<waktu>.bcd` sebelum mengubah apa pun, dan tidak reboot bila `bcdedit` gagal.
+
+Yang diamati sama seperti bagian manual di bawah: masuk Linux meski Windows paling depan; di Linux
+`efibootmgr` menunjukkan `BootOrder` tidak berubah; reboot biasa kembali ke Windows.
+
+## Windows -> Linux (fallback manual, bila script tidak bisa dipakai)
 
 Command Prompt sebagai Administrator (bukan PowerShell: `{GUID}` perlu dikutip `'{...}'` di sana).
 
