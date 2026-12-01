@@ -1,0 +1,4 @@
+# graft's local graph cache, regenerable (`graft build`)
+/graft/
+.claude/settings.local.json
+*.local

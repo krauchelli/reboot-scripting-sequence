@@ -1,0 +1,19 @@
+# Status verifikasi klaim
+
+Status: `belum` (belum dicoba) | `ok` (dicoba di mesin nyata) | `salah`.
+Kutipan sumber yang berasal dari jawaban AI (chat awal proyek) **tidak boleh dianggap benar** sebelum URL-nya dibuka sendiri.
+
+| # | Klaim | Sisi | Status | Catatan |
+|---|---|---|---|---|
+| 1 | `efibootmgr -n <Boot####>` + reboot masuk Windows sekali, reboot berikutnya normal | Linux | belum | uji pertama di mesin ini |
+| 2 | `BootOrder` tidak berubah setelah #1 | Linux | belum | bandingkan output `efibootmgr` sebelum/sesudah |
+| 3 | `grub-reboot` bekerja bila `/boot` di Btrfs | Linux | belum, diduga gagal | manual GRUB: tidak bisa menulis env block di sebagian FS; mesin ini `/boot` ada di Btrfs |
+| 4 | `bcdedit /set {fwbootmgr} bootnext {guid}` valid | Windows | belum, **diragukan** | kutipan Stack Overflow di chat awal memakai `bootsequence`, skrip di chat memakai `bootnext`; keduanya berbeda, uji dan catat mana yang diterima |
+| 5 | `bootsequence` bersifat sekali jalan dan tidak mengubah `displayorder` | Windows | belum | cek `bcdedit /enum firmware` sebelum/sesudah |
+| 6 | Restart biasa tidak terpengaruh di kedua OS | keduanya | belum | |
+| 7 | Secure Boot/shim: `\EFI\ubuntu\shimx64.efi` bisa jadi target | Windows | belum | |
+
+## Fakta mesin Linux (diamati 2026-12-01)
+
+- Ubuntu 24.04, tanpa partisi `/boot` terpisah; root di Btrfs. `GRUB_DEFAULT=0` (belum `saved`).
+- `BootOrder` saat diamati menaruh "Windows Boot Manager" **sebelum** entri `ubuntu`; asumsi awal "GRUB urutan pertama" tidak cocok. Tidak mengganggu opsi A.
