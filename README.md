@@ -5,8 +5,8 @@ boot order permanen dan tanpa mengubah perilaku tombol Restart biasa.
 
 | Arah | Mekanisme | Status |
 |---|---|---|
-| Linux -> Windows | UEFI `BootNext` (`efibootmgr -n`), [`linux/reboot-to-windows.sh`](./linux/reboot-to-windows.sh) | di `main` (PR #1); `--dry-run` dan tulis/hapus BootNext terverifikasi, reboot nyata belum |
-| Windows -> Linux | `bcdedit /bootsequence` (metode ditentukan setelah uji manual, lihat [docs/testing.md](./docs/testing.md)) | belum dimulai, plan draft |
+| Linux -> Windows | UEFI `BootNext` (`efibootmgr -n`), [`linux/reboot-to-windows.sh`](./linux/reboot-to-windows.sh) | terverifikasi di mesin nyata |
+| Windows -> Linux | `bcdedit /set {fwbootmgr} bootsequence`, [`windows/reboot-to-linux.ps1`](./windows/reboot-to-linux.ps1) | terverifikasi di mesin nyata |
 
 Desain, status verifikasi, dan [panduan uji manual](./docs/testing.md): [docs/](./docs/README.md).
 
@@ -34,3 +34,14 @@ linux/reboot-to-windows.sh --dry-run   # cetak perintah saja
 linux/reboot-to-windows.sh             # konfirmasi y/N, lalu BootNext + reboot
 # opsi: --yes  --label "<teks>"  --id Boot0004
 ```
+
+## Pemakaian (Windows)
+
+PowerShell sebagai Administrator:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\reboot-to-linux.ps1 -DryRun   # cetak perintah saja
+powershell -NoProfile -ExecutionPolicy Bypass -File windows\reboot-to-linux.ps1           # konfirmasi y/N, lalu reboot
+# opsi: -Yes  -Label "<teks>"  -Id "{GUID}"
+```
+

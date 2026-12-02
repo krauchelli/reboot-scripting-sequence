@@ -1,6 +1,6 @@
 # feat/windows-reboot-to-linux: plan
 
-Status: ready
+Status: merged. Hasil uji nyata: `-Method FwBootMgr` berhasil dan dijadikan default (menggantikan keputusan `/bootsequence` di bawah).
 
 ## Tujuan
 `windows/reboot-to-linux.ps1`: satu perintah me-reboot ke Linux sekali jalan, tanpa mengubah `displayorder`/urutan boot permanen. Fase ini: dry-run harus benar; eksekusi sungguhan menyusul setelah klaim #4/#5 diuji.

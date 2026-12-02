@@ -21,10 +21,10 @@ Opsi A dipilih sebagai default karena tidak mengubah konfigurasi GRUB sama sekal
 
 ## Windows -> Linux
 
-`bcdedit /enum firmware` untuk mencari identifier entri Linux (`\EFI\ubuntu\shimx64.efi` dsb.), lalu set
-`{fwbootmgr}` ke entri itu untuk boot berikutnya, lalu `shutdown /r /t 0`. Elemen `bootnext` ditolak (bukan elemen BCD); kandidat yang
-terdokumentasi adalah `bcdedit /bootsequence {guid}`, penerapannya ke entri firmware belum terverifikasi,
-lihat [verification.md](./verification.md).
+`bcdedit /enum firmware` untuk mencari identifier entri Linux (`\EFI\ubuntu\shimx64.efi` dsb.), lalu
+`bcdedit /set {fwbootmgr} bootsequence {guid}` dan `shutdown /r /t 0`. Terbukti sekali jalan di mesin nyata.
+`bootnext` bukan elemen BCD; `bcdedit /bootsequence {guid}` polos tersedia lewat `-Method BootSequence` tapi belum
+diuji. Detail: [verification.md](./verification.md).
 
 ## Yang sengaja tidak dilakukan
 

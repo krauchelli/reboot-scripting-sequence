@@ -47,7 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File windows\reboot-to-linux.ps1 
 ```
 
 Opsi: `-Label <text>` (default `ubuntu`), `-Id {GUID}` (override), `-Yes` (lewati konfirmasi),
-`-Method FwBootMgr` (metode B, hanya bila metode default ditolak). Script membuat backup `bcdedit /export` ke
+`-Method BootSequence` (varian `bcdedit /bootsequence` polos, belum diuji; default `FwBootMgr` sudah terbukti). Script membuat backup `bcdedit /export` ke
 `%USERPROFILE%\rbs-bcd-backup-<waktu>.bcd` sebelum mengubah apa pun, dan tidak reboot bila `bcdedit` gagal.
 
 Yang diamati sama seperti bagian manual di bawah: masuk Linux meski Windows paling depan; di Linux
@@ -61,16 +61,25 @@ Command Prompt sebagai Administrator (bukan PowerShell: `{GUID}` perlu dikutip `
 bcdedit /export C:\rbs-bcd-backup.bcd
 bcdedit /enum firmware /v > %USERPROFILE%\bcd-firmware-before.txt
 bcdedit /enum firmware /v                         :: salin identifier blok ubuntu
-bcdedit /bootsequence {GUID-UBUNTU}               :: metode A; cek %errorlevel%
+bcdedit /set {fwbootmgr} bootsequence {GUID-UBUNTU}  :: cek %errorlevel%
 bcdedit /enum all /v | findstr /i bootsequence
 bcdedit /enum firmware /v > %USERPROFILE%\bcd-firmware-after.txt
-fc %USERPROFILE%\bcd-firmware-before.txt %USERPROFILE%\bcd-firmware-after.txt
+fc.exe %USERPROFILE%\bcd-firmware-before.txt %USERPROFILE%\bcd-firmware-after.txt
 shutdown /r /t 0
 ```
-
-Jalankan metode B (`bcdedit /set {fwbootmgr} bootsequence {GUID-UBUNTU}`) hanya bila A gagal.
 
 Yang diamati: (1) masuk Linux meski Windows paling depan; (2) di Linux `efibootmgr`: `BootCurrent`, `BootOrder`
 tidak berubah; (3) reboot biasa kembali ke Windows; (4) `displayorder` sama dengan file `before`.
 
 Pemulihan bila ada yang aneh: `bcdedit /import C:\rbs-bcd-backup.bcd` (efek pada entri firmware belum diverifikasi).
+
+## Akses jarak jauh setelah reboot ke Linux
+
+Laptop naik ke layar login tanpa sesi desktop. Dari perangkat lain (tailscale), jangan login di laptop dulu:
+
+```bash
+ssh <user>@<ip-tailscale> 'hc server status; hc ls; docker ps; pm2 ls'
+```
+
+Diuji pengguna 2026-12-02: akses berjalan. Menangkap layar login lewat RustDesk tidak dicatat hasilnya.
+

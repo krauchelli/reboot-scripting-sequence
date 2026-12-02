@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Reboot once into Linux via the UEFI one-time boot sequence (bcdedit /bootsequence).
+  Reboot once into Linux via the UEFI one-time boot sequence ({fwbootmgr} bootsequence).
   The permanent firmware display order (displayorder) is never modified.
 
 .DESCRIPTION
   Finds the firmware boot entry whose text contains -Label (default: ubuntu), then runs
-  bcdedit /bootsequence on its GUID and reboots. Requires Administrator.
+  bcdedit /set {fwbootmgr} bootsequence on its GUID and reboots. Requires Administrator.
   -DryRun prints the resolved target and the commands, then exits without changing anything.
 
 .PARAMETER DryRun
@@ -21,8 +21,8 @@
   Explicit firmware entry GUID, e.g. {xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}. Overrides -Label.
 
 .PARAMETER Method
-  BootSequence (default): bcdedit /bootsequence '{guid}'.
-  FwBootMgr: bcdedit /set '{fwbootmgr}' bootsequence '{guid}' (fallback if the default is rejected).
+  FwBootMgr (default, verified on real hardware): bcdedit /set '{fwbootmgr}' bootsequence '{guid}'.
+  BootSequence: bcdedit /bootsequence '{guid}' (not verified for firmware entries).
 
 .PARAMETER Help
   Print usage and exit.
@@ -37,15 +37,15 @@ param(
   [string]$Label = 'ubuntu',
   [string]$Id = '',
   [ValidateSet('BootSequence', 'FwBootMgr')]
-  [string]$Method = 'BootSequence',
+  [string]$Method = 'FwBootMgr',
   [switch]$Help
 )
 
 $ErrorActionPreference = 'Stop'
 
 function Show-Usage {
-  Write-Output 'Usage: reboot-to-linux.ps1 [-DryRun] [-Yes] [-Label <text>] [-Id <{guid}>] [-Method BootSequence|FwBootMgr]'
-  Write-Output 'Reboot once into Linux via bcdedit /bootsequence. Run as Administrator.'
+  Write-Output 'Usage: reboot-to-linux.ps1 [-DryRun] [-Yes] [-Label <text>] [-Id <{guid}>] [-Method FwBootMgr|BootSequence]'
+  Write-Output 'Reboot once into Linux via the firmware one-time boot sequence. Run as Administrator.'
 }
 
 function Fail([string]$Message) {
